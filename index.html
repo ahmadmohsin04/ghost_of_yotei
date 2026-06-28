@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost of Yōtei</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Noto+Serif+JP:wght@200;400;700;900&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       THEME TOKENS
+    ═══════════════════════════════════════════════════════════ */
+
+    /* — DARK (default) — */
+    :root, [data-theme="dark"] {
+      --bg:          #0A0A0A;
+      --surface:     #1A1A1A;
+      --border:      #3A3A3A;
+      --text:        #F5F0E8;
+      --text-muted:  rgba(245,240,232,0.55);
+      --text-faint:  rgba(245,240,232,0.25);
+      --gold:        #C8A84B;
+      --gold-dim:    #8A6E2F;
+      --gold-ghost:  rgba(200,168,75,0.08);
+      --overlay-hero: linear-gradient(to bottom,rgba(10,10,10,0.25) 0%,rgba(10,10,10,0) 35%,rgba(10,10,10,0.75) 80%,#0A0A0A 100%);
+      --overlay-strip: linear-gradient(135deg,rgba(10,10,10,0.72) 0%,transparent 60%);
+      --char-fade:   linear-gradient(to right, transparent 60%, #1A1A1A 100%);
+      --nav-scroll:  rgba(10,10,10,0.97);
+      --nav-grad:    linear-gradient(to bottom,rgba(10,10,10,0.9) 0%,transparent 100%);
+      --preorder-filter: brightness(0.25) saturate(0.6);
+      --img-dim:     brightness(0.8);
+      --img-world:   grayscale(0.3) brightness(0.85);
+      --img-strip:   brightness(0.55) contrast(1.1);
+      --scrollbar-track: #0A0A0A;
+      --theme-icon:  "☀";
+      --theme-label: "Light";
+    }
+
+    /* — LIGHT — */
+    [data-theme="light"] {
+      --bg:          #F0EBE0;
+      --surface:     #E2D9C8;
+      --border:      #C5BAA8;
+      --text:        #1A1610;
+      --text-muted:  rgba(26,22,16,0.6);
+      --text-faint:  rgba(26,22,16,0.3);
+      --gold:        #8A6010;
+      --gold-dim:    #6A4A0A;
+      --gold-ghost:  rgba(138,96,16,0.07);
+      --overlay-hero: linear-gradient(to bottom,rgba(240,235,224,0.15) 0%,rgba(240,235,224,0) 35%,rgba(240,235,224,0.72) 80%,#F0EBE0 100%);
+      --overlay-strip: linear-gradient(135deg,rgba(240,235,224,0.78) 0%,transparent 60%);
+      --char-fade:   linear-gradient(to right, transparent 60%, #E2D9C8 100%);
+      --nav-scroll:  rgba(240,235,224,0.97);
+      --nav-grad:    linear-gradient(to bottom,rgba(240,235,224,0.92) 0%,transparent 100%);
+      --preorder-filter: brightness(0.55) saturate(0.5) sepia(0.25);
+      --img-dim:     brightness(0.95);
+      --img-world:   grayscale(0.2) brightness(1);
+      --img-strip:   brightness(0.75) contrast(1.05);
+      --scrollbar-track: #F0EBE0;
+      --theme-icon:  "☽";
+      --theme-label: "Dark";
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      transition: background 0.45s ease, color 0.45s ease;
+    }
+    img { display: block; width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+    /* ═══════════════════════════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 3rem;
+      background: var(--nav-grad);
+      transition: background 0.4s, border-color 0.4s;
+    }
+    nav.scrolled {
+      background: var(--nav-scroll);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: 1.15rem; letter-spacing: 0.25em;
+      color: var(--gold); text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--text); }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+      font-family: 'Cinzel', serif; font-size: 0.7rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .nav-links a { color: var(--text); opacity: 0.72; transition: opacity 0.2s, color 0.2s; }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+    /* right cluster */
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+    /* ── Theme toggle ── */
+    .theme-toggle {
+      display: flex; align-items: center; gap: 0.5rem;
+      cursor: pointer; background: none; border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem; border-radius: 0;
+      font-family: 'Cinzel', serif; font-size: 0.62rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-muted);
+      transition: border-color 0.25s, color 0.25s, background 0.25s;
+      white-space: nowrap;
+    }
+    .theme-toggle:hover { border-color: var(--gold); color: var(--gold); }
+    .theme-toggle .toggle-icon { font-size: 0.9rem; line-height: 1; }
+    /* track + thumb */
+    .toggle-track {
+      width: 28px; height: 14px;
+      background: var(--border);
+      border-radius: 7px; position: relative;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    [data-theme="light"] .toggle-track { background: var(--gold); }
+    .toggle-thumb {
+      position: absolute; top: 2px; left: 2px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--bg);
+      transition: transform 0.3s, background 0.3s;
+    }
+    [data-theme="light"] .toggle-thumb { transform: translateX(14px); }
+
+    .nav-cta {
+      font-family: 'Cinzel', serif; font-size: 0.68rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.55rem 1.4rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      transition: background 0.25s, color 0.25s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg); }
+
+    /* ═══════════════════════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════════════════════ */
+    .hero {
+      position: relative; height: 100vh; min-height: 640px;
+      display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('assets/main_image.jpg') center center / cover no-repeat;
+      transform: scale(1.06);
+      transition: transform 8s ease-out, filter 0.45s;
+      filter: brightness(0.72);
+    }
+    [data-theme="light"] .hero-bg { filter: brightness(0.85); }
+    .hero-bg.loaded { transform: scale(1); }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: var(--overlay-hero);
+      transition: background 0.45s;
+    }
+    .hero-kanji {
+      position: absolute; top: 12vh; right: 6vw;
+      writing-mode: vertical-rl;
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 200; font-size: clamp(0.8rem,1.1vw,1.1rem);
+      letter-spacing: 0.35em;
+      color: var(--text-muted);
+      opacity: 0.5; pointer-events: none; line-height: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 6vw 7vh; max-width: 900px;
+    }
+    .hero-eyebrow {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: clamp(0.7rem,1vw,0.9rem);
+      letter-spacing: 0.5em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: clamp(3.5rem,8vw,8rem);
+      line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase;
+    }
+    .hero-title .gh  { color: var(--text); }
+    .hero-title .ring { display: inline-block; position: relative; color: var(--gold); }
+    .hero-title .ring::before {
+      content: ''; position: absolute; inset: 8% 5%;
+      border: 3px solid var(--gold); border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-title .ring-inner { opacity: 0; }
+    .hero-title .st  { color: var(--text); }
+    .hero-of {
+      font-size: 0.55em; letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+    .hero-subtitle-jp {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: clamp(1.2rem,2.5vw,2.2rem);
+      letter-spacing: 0.3em; color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+    .hero-desc {
+      margin-top: 2rem; font-size: clamp(0.8rem,1vw,0.95rem);
+      line-height: 1.9; max-width: 480px;
+      color: var(--text-muted);
+    }
+    .hero-actions { display: flex; gap: 1.2rem; margin-top: 2.5rem; align-items: center; }
+    .btn-primary {
+      font-family: 'Cinzel', serif; font-size: 0.72rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.9rem 2.2rem;
+      background: var(--gold); color: var(--bg); font-weight: 600;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--text); transform: translateY(-2px); }
+    .btn-ghost-outline {
+      font-family: 'Cinzel', serif; font-size: 0.72rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.9rem 2.2rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .btn-ghost-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.5rem; z-index: 2;
+    }
+    .hero-scroll span {
+      font-family: 'Cinzel', serif; font-size: 0.6rem;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity:0.4; transform:scaleY(1); }
+      50%      { opacity:1;   transform:scaleY(1.15); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SHARED
+    ═══════════════════════════════════════════════════════════ */
+    section { padding: 7rem 6vw; }
+    .section-label {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: 0.7rem; letter-spacing: 0.5em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 1.2rem;
+    }
+    .divider { width: 60px; height: 1px; background: var(--gold-dim); margin: 1.5rem 0; }
+
+    /* ═══════════════════════════════════════════════════════════
+       CINEMATIC STRIP
+    ═══════════════════════════════════════════════════════════ */
+    .cinematic-strip { position: relative; height: 65vh; overflow: hidden; }
+    .cinematic-strip img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: var(--img-strip);
+      transform: scale(1.04);
+      transition: transform 12s ease-out, filter 0.45s;
+    }
+    .cinematic-strip:hover img { transform: scale(1); }
+    .cinematic-strip-overlay {
+      position: absolute; inset: 0;
+      background: var(--overlay-strip);
+      display: flex; align-items: center; padding: 0 6vw;
+      transition: background 0.45s;
+    }
+    .strip-text {
+      font-family: 'Noto Serif JP', serif; font-weight: 900;
+      font-size: clamp(2rem,5vw,5rem);
+      line-height: 1.1; color: var(--text);
+    }
+    .strip-text em {
+      display: block; font-style: normal;
+      font-size: 0.4em; letter-spacing: 0.4em;
+      color: var(--gold); font-weight: 200; margin-bottom: 0.5rem;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       WORLD
+    ═══════════════════════════════════════════════════════════ */
+    .world {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      max-width: 1400px; margin: 0 auto;
+    }
+    .world-copy { padding: 5rem 4rem 5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .world-copy h2 {
+      font-family: 'Cinzel', serif; font-weight: 600;
+      font-size: clamp(1.8rem,3vw,3rem); line-height: 1.2; margin-bottom: 1.5rem;
+    }
+    .world-copy h2 span { display: block; color: var(--gold); }
+    .world-copy p { font-size: 0.92rem; line-height: 2; color: var(--text-muted); max-width: 440px; }
+    .world-copy p + p { margin-top: 1rem; }
+    .world-images { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; }
+    .world-images img {
+      height: 100%; object-fit: cover;
+      filter: var(--img-world);
+      transition: filter 0.5s;
+    }
+    .world-images img:hover { filter: grayscale(0) brightness(1); }
+
+    /* ═══════════════════════════════════════════════════════════
+       FULL BLEED
+    ═══════════════════════════════════════════════════════════ */
+    .full-bleed { position: relative; height: 80vh; overflow: hidden; }
+    .full-bleed img { width: 100%; height: 100%; object-fit: cover; }
+    .full-bleed-caption {
+      position: absolute; bottom: 3rem; right: 4vw;
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      writing-mode: vertical-rl; font-size: 0.75rem;
+      letter-spacing: 0.4em; color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CHARACTER
+    ═══════════════════════════════════════════════════════════ */
+    .character-section { background: var(--surface); padding: 0; overflow: hidden; transition: background 0.45s; }
+    .character-grid { display: grid; grid-template-columns: 5fr 4fr; min-height: 80vh; }
+    .char-image { position: relative; overflow: hidden; }
+    .char-image img { width: 100%; height: 100%; object-fit: cover; }
+    .char-image::after {
+      content: ''; position: absolute; inset: 0;
+      background: var(--char-fade);
+      transition: background 0.45s;
+    }
+    .char-copy { display: flex; flex-direction: column; justify-content: center; padding: 6rem 5rem; }
+    .char-copy .kana {
+      font-family: 'Noto Serif JP', serif; font-weight: 900;
+      font-size: clamp(3rem,6vw,7rem);
+      color: var(--gold); opacity: 0.15;
+      line-height: 1; margin-bottom: -1rem;
+    }
+    .char-copy h2 {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: clamp(1.5rem,2.5vw,2.8rem);
+      line-height: 1.2; position: relative; z-index: 1;
+    }
+    .char-copy .sub {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: 0.85rem; letter-spacing: 0.3em;
+      color: var(--gold); margin: 0.8rem 0 1.5rem;
+    }
+    .char-copy p { font-size: 0.9rem; line-height: 2; color: var(--text-muted); max-width: 380px; }
+    .char-faint { margin-top: 1rem; font-size: 0.85rem; color: var(--text-faint); }
+    .stat-row {
+      display: flex; gap: 3rem; margin-top: 3rem;
+      border-top: 1px solid var(--border); padding-top: 2.5rem;
+    }
+    .stat { display: flex; flex-direction: column; gap: 0.3rem; }
+    .stat-val { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 900; color: var(--gold); }
+    .stat-label {
+      font-family: 'Noto Sans JP', sans-serif; font-size: 0.65rem;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-faint);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       GALLERY
+    ═══════════════════════════════════════════════════════════ */
+    .gallery-section { background: var(--bg); padding: 6rem 4vw; transition: background 0.45s; }
+    .gallery-header { text-align: center; margin-bottom: 4rem; }
+    .gallery-header h2 {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: clamp(1.6rem,3vw,3rem); letter-spacing: 0.05em;
+    }
+    .gallery-header .jp {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: clamp(0.75rem,1.2vw,1rem);
+      letter-spacing: 0.5em; color: var(--gold);
+      display: block; margin-top: 0.5rem;
+    }
+    .mosaic {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(3, 200px);
+      gap: 4px;
+    }
+    .mosaic-item { overflow: hidden; position: relative; cursor: pointer; }
+    .mosaic-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s ease, filter 0.4s;
+      filter: var(--img-dim);
+    }
+    .mosaic-item:hover img { transform: scale(1.06); filter: brightness(1); }
+    .m1 { grid-column: 1/6;  grid-row: 1/3; }
+    .m2 { grid-column: 6/9;  grid-row: 1/2; }
+    .m3 { grid-column: 9/13; grid-row: 1/2; }
+    .m4 { grid-column: 6/9;  grid-row: 2/3; }
+    .m5 { grid-column: 9/13; grid-row: 2/3; }
+    .m6 { grid-column: 1/5;  grid-row: 3/4; }
+    .m7 { grid-column: 5/9;  grid-row: 3/4; }
+    .m8 { grid-column: 9/13; grid-row: 3/4; }
+
+    /* ═══════════════════════════════════════════════════════════
+       ATMOSPHERE SPLIT
+    ═══════════════════════════════════════════════════════════ */
+    .atmo-split { display: grid; grid-template-columns: 1fr 1fr; height: 70vh; }
+    .atmo-panel { position: relative; overflow: hidden; }
+    .atmo-panel img { width: 100%; height: 100%; object-fit: cover; transition: transform 6s ease; }
+    .atmo-panel:hover img { transform: scale(1.04); }
+    .atmo-panel-label {
+      position: absolute; bottom: 2rem; left: 2rem;
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: 0.75rem; letter-spacing: 0.4em; color: var(--text-muted);
+    }
+    .atmo-panel:first-child img { filter: grayscale(1) brightness(0.75) contrast(1.1); }
+    .atmo-divider {
+      position: absolute; top: 0; bottom: 0;
+      left: 50%; width: 2px;
+      background: var(--gold); z-index: 2;
+      transform: translateX(-50%);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PRE-ORDER
+    ═══════════════════════════════════════════════════════════ */
+    .preorder { position: relative; padding: 0; overflow: hidden; background: var(--bg); }
+    .preorder-bg {
+      position: absolute; inset: 0;
+      background: url('assets/mountain_sunset.jpg') center center / cover no-repeat;
+      filter: var(--preorder-filter);
+      transition: filter 0.45s;
+    }
+    .preorder-content {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 10rem 6vw;
+    }
+    .kana-big {
+      font-family: 'Noto Serif JP', serif; font-weight: 900;
+      font-size: clamp(4rem,12vw,14rem);
+      color: var(--gold-ghost);
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      white-space: nowrap; pointer-events: none; letter-spacing: 0.1em;
+    }
+    .preorder-content h2 {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: clamp(2rem,5vw,5rem);
+      line-height: 1.05; margin-bottom: 0.5rem;
+    }
+    .preorder-content h2 em { font-style: normal; color: var(--gold); }
+    .preorder-subtitle {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: clamp(0.8rem,1.5vw,1.1rem);
+      letter-spacing: 0.4em; color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+    .preorder-release {
+      font-family: 'Cinzel', serif; font-size: 0.75rem;
+      letter-spacing: 0.3em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 3rem;
+    }
+    .preorder-body {
+      font-size: 0.88rem; line-height: 2;
+      color: var(--text-muted); max-width: 500px; margin-bottom: 3rem;
+    }
+    .btn-row { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
+    .btn-lg {
+      font-family: 'Cinzel', serif; font-size: 0.78rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 1.1rem 3rem;
+      background: var(--gold); color: var(--bg); font-weight: 900;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .btn-lg:hover { background: var(--text); transform: translateY(-2px); }
+    .btn-outline-lg {
+      font-family: 'Cinzel', serif; font-size: 0.78rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 1.1rem 3rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .btn-outline-lg:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ═══════════════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════════════ */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 4rem 6vw 3rem;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem;
+      transition: background 0.45s, border-color 0.45s;
+    }
+    .footer-logo {
+      font-family: 'Cinzel', serif; font-weight: 900;
+      font-size: 1.3rem; color: var(--gold); letter-spacing: 0.15em;
+    }
+    .footer-logo span {
+      display: block; color: var(--text-muted);
+      font-size: 0.6rem; letter-spacing: 0.4em; margin-top: 0.4rem; font-weight: 400;
+    }
+    .footer-tagline {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: 0.8rem; letter-spacing: 0.3em;
+      color: var(--text-faint); margin-top: 1rem; line-height: 2;
+    }
+    .footer-links h4 {
+      font-family: 'Cinzel', serif; font-size: 0.65rem;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 0.6rem; }
+    .footer-links a { font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-kana {
+      font-family: 'Noto Serif JP', serif; font-weight: 900;
+      font-size: 4rem; color: var(--gold-ghost);
+      text-align: right; line-height: 1;
+    }
+    .footer-bottom {
+      grid-column: 1/4;
+      border-top: 1px solid var(--border);
+      padding-top: 2rem; margin-top: 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p { font-size: 0.7rem; color: var(--text-faint); letter-spacing: 0.1em; }
+    .footer-bottom .jp-small {
+      font-family: 'Noto Serif JP', serif; font-weight: 200;
+      font-size: 0.65rem; color: var(--gold-dim); letter-spacing: 0.3em;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       UTILITIES
+    ═══════════════════════════════════════════════════════════ */
+    .gold { color: var(--gold); }
+    .fade-up {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .world { grid-template-columns: 1fr; }
+      .world-copy { padding: 3rem 1rem; }
+      .character-grid { grid-template-columns: 1fr; }
+      .char-image { height: 60vw; }
+      .char-copy { padding: 3rem 2rem; }
+      .atmo-split { grid-template-columns: 1fr; height: auto; }
+      .atmo-panel { height: 50vw; }
+      footer { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { grid-column: 1/3; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .theme-toggle .toggle-label { display: none; }
+      section { padding: 4rem 5vw; }
+      .mosaic { grid-template-columns: repeat(6,1fr); grid-template-rows: repeat(5,150px); }
+      .m1 { grid-column:1/7; grid-row:1/2; }
+      .m2 { grid-column:1/4; grid-row:2/3; }
+      .m3 { grid-column:4/7; grid-row:2/3; }
+      .m4 { grid-column:1/4; grid-row:3/4; }
+      .m5 { grid-column:4/7; grid-row:3/4; }
+      .m6 { grid-column:1/3; grid-row:4/5; }
+      .m7 { grid-column:3/5; grid-row:4/5; }
+      .m8 { grid-column:5/7; grid-row:4/5; }
+      footer { grid-template-columns: 1fr; }
+      .footer-bottom { grid-column: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ──────────────────────────────────────────────── -->
+  <nav id="navbar">
+    <div class="nav-logo">GH<span>O</span>ST <span style="color:var(--gold);">OF YŌTEI</span></div>
+    <ul class="nav-links">
+      <li><a href="#world">世界 &nbsp;World</a></li>
+      <li><a href="#character">主人公 &nbsp;Character</a></li>
+      <li><a href="#gallery">画廊 &nbsp;Gallery</a></li>
+      <li><a href="#preorder">予約 &nbsp;Pre-Order</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme">
+        <span class="toggle-icon" id="toggleIcon">☀</span>
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        <span class="toggle-label" id="toggleLabel">Light</span>
+      </button>
+      <a href="#preorder" class="nav-cta">予約する &nbsp; Pre-Order</a>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ──────────────────────────────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-kanji">羊蹄の亡霊&nbsp;&nbsp;荒野に佇む&nbsp;&nbsp;刃と静寂</div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">羊蹄山の麓に　／　Subarashii Sekai</p>
+      <h1 class="hero-title">
+        <span class="gh">GH</span><span class="ring"><span class="ring-inner">O</span></span><span class="st">ST</span><br>
+        <span class="hero-of">OF YŌTEI</span>
+      </h1>
+      <p class="hero-subtitle-jp">幽霊の物語</p>
+      <p class="hero-desc">
+        A new legend rises beyond the shores of Tsushima.<br>
+        A lone warrior. A mountain that watches. A ghost who cannot rest.
+      </p>
+      <div class="hero-actions">
+        <a href="#preorder" class="btn-primary">予約する — Pre-Order</a>
+        <a href="#gallery" class="btn-ghost-outline">画廊を見る — View Gallery</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ─── CINEMATIC CLOSEUP ──────────────────────────────────── -->
+  <div class="cinematic-strip">
+    <img src="assets/closeup_dark__must_use_.jpg" alt="Masked warrior closeup" loading="lazy" />
+    <div class="cinematic-strip-overlay">
+      <div class="strip-text fade-up">
+        <em>亡霊は　問いかける</em>
+        Who is the Ghost<br>beneath the mask?
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── WORLD SECTION ──────────────────────────────────────── -->
+  <section id="world">
+    <div class="world">
+      <div class="world-copy fade-up">
+        <p class="section-label">世界 — The World</p>
+        <h2>The Slopes of<br><span>Mount Yōtei</span></h2>
+        <div class="divider"></div>
+        <p>
+          North of Tsushima, across turbulent seas, lies the island of Ezo — a wild and uncharted land of breathtaking beauty. Misty highlands, ancient forests, rivers carved by glaciers, and a volcano that pierces the heavens.
+        </p>
+        <p>
+          羊蹄山は空を貫く。<br>
+          霧の中に眠る古い秘密。
+        </p>
+        <div style="margin-top:2.5rem;">
+          <a href="#gallery" class="btn-ghost-outline" style="display:inline-block;">世界を探索する — Explore</a>
+        </div>
+      </div>
+      <div class="world-images">
+        <img src="assets/grass_view__first_person_.jpg" alt="First person grass view" loading="lazy" />
+        <img src="assets/jungle_view.jpg" alt="Jungle landscape" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FULL BLEED — MOUNTAIN ─────────────────────────────── -->
+  <div class="full-bleed">
+    <img src="assets/mountain.png" alt="Mount Yotei vista" loading="lazy" />
+    <div class="full-bleed-caption">羊蹄山 — Yōtei-zan</div>
+  </div>
+
+  <!-- ─── CHARACTER SECTION ─────────────────────────────────── -->
+  <div class="character-section" id="character">
+    <div class="character-grid">
+      <div class="char-image">
+        <img src="assets/closeup.jpg" alt="Main character" loading="lazy" />
+      </div>
+      <div class="char-copy fade-up">
+        <p class="kana">幽</p>
+        <h2>The Ghost<br>Returns</h2>
+        <p class="sub">亡霊　— Yūrei no Kishidō</p>
+        <p>
+          She carries no clan. She bears no honour—only purpose.
+          A warrior shaped by loss, hardened by the mountains, and feared
+          by those who walk in darkness. The Ghost does not hunt for glory.
+          She hunts for truth.
+        </p>
+        <p class="char-faint">彼女は名誉なく、ただ目的を持つ。</p>
+        <div class="stat-row">
+          <div class="stat">
+            <span class="stat-val">Atsu</span>
+            <span class="stat-label">Protagonist</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">刀</span>
+            <span class="stat-label">Katana Master</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">北海道</span>
+            <span class="stat-label">Setting</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ATMOSPHERE SPLIT ──────────────────────────────────── -->
+  <div class="atmo-split">
+    <div class="atmo-panel">
+      <img src="assets/river_not_black_and_white.jpg" alt="River valley in colour" loading="lazy" />
+      <div class="atmo-panel-label">色彩 — In Colour</div>
+    </div>
+    <div class="atmo-divider"></div>
+    <div class="atmo-panel">
+      <img src="assets/river_aesthetic.jpg" alt="River valley B&W" loading="lazy" />
+      <div class="atmo-panel-label">白黒 — Kurosawa Mode</div>
+    </div>
+  </div>
+
+  <!-- ─── GALLERY MOSAIC ────────────────────────────────────── -->
+  <div class="gallery-section" id="gallery">
+    <div class="gallery-header fade-up">
+      <h2>The World Awaits</h2>
+      <span class="jp">画廊 — Garō</span>
+    </div>
+    <div class="mosaic">
+      <div class="mosaic-item m1"><img src="assets/main_image.jpg"                alt="Ghost of Yotei key art" loading="lazy" /></div>
+      <div class="mosaic-item m2"><img src="assets/hut_aesthetic.jpg"             alt="Village hut"           loading="lazy" /></div>
+      <div class="mosaic-item m3"><img src="assets/mountain_sunset.jpg"           alt="Mountain at sunset"    loading="lazy" /></div>
+      <div class="mosaic-item m4"><img src="assets/grass_view__first_person_.jpg" alt="Grasslands"            loading="lazy" /></div>
+      <div class="mosaic-item m5"><img src="assets/jungle_view.jpg"               alt="Jungle"                loading="lazy" /></div>
+      <div class="mosaic-item m6"><img src="assets/river_aesthetic.jpg"           alt="River (B&W)"          loading="lazy" /></div>
+      <div class="mosaic-item m7"><img src="assets/mountain.png"                  alt="Mount Yotei"           loading="lazy" /></div>
+      <div class="mosaic-item m8"><img src="assets/river_not_black_and_white.jpg" alt="River in colour"      loading="lazy" /></div>
+    </div>
+  </div>
+
+  <!-- ─── PRE-ORDER CTA ─────────────────────────────────────── -->
+  <section class="preorder" id="preorder">
+    <div class="preorder-bg"></div>
+    <div class="preorder-content">
+      <div class="kana-big">予約</div>
+      <p class="preorder-release">Coming 2025 &nbsp;—&nbsp; PlayStation 5</p>
+      <h2>Claim Your<br><em>Ghost</em></h2>
+      <p class="preorder-subtitle">予約受付中 &nbsp;／&nbsp; Pre-Orders Now Open</p>
+      <p class="preorder-body">
+        Venture beyond Tsushima. Into the wilds of Ezo. Into legend.<br>
+        先を行け。羊蹄の影の中へ。
+      </p>
+      <div class="btn-row">
+        <a href="#" class="btn-lg">予約する — Pre-Order Now</a>
+        <a href="#" class="btn-outline-lg">詳細を見る — Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ────────────────────────────────────────────── -->
+  <footer>
+    <div>
+      <div class="footer-logo">
+        GHOST OF YŌTEI
+        <span>羊蹄の亡霊 — 2025</span>
+      </div>
+      <p class="footer-tagline">亡霊は山を越え<br>静寂の中に消える</p>
+    </div>
+    <div class="footer-links">
+      <h4>Navigate &nbsp; ／ &nbsp; 案内</h4>
+      <ul>
+        <li><a href="#world">世界 — World</a></li>
+        <li><a href="#character">主人公 — Character</a></li>
+        <li><a href="#gallery">画廊 — Gallery</a></li>
+        <li><a href="#preorder">予約 — Pre-Order</a></li>
+      </ul>
+    </div>
+    <div class="footer-kana">幽霊</div>
+    <div class="footer-bottom">
+      <p>© 2025 Sucker Punch Productions. All rights reserved. Ghost of Tsushima™ is a trademark of Sony Interactive Entertainment LLC.</p>
+      <p class="jp-small">羊蹄山の麓より</p>
+    </div>
+  </footer>
+
+  <!-- ─── SCRIPTS ───────────────────────────────────────────── -->
+  <script>
+    /* ── Theme toggle ── */
+    const html        = document.documentElement;
+    const toggleBtn   = document.getElementById('themeToggle');
+    const toggleIcon  = document.getElementById('toggleIcon');
+    const toggleLabel = document.getElementById('toggleLabel');
+
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('yotei-theme', theme);
+      if (theme === 'light') {
+        toggleIcon.textContent  = '☽';
+        toggleLabel.textContent = 'Dark';
+      } else {
+        toggleIcon.textContent  = '☀';
+        toggleLabel.textContent = 'Light';
+      }
+    }
+
+    // Restore saved preference, or check system preference
+    const saved = localStorage.getItem('yotei-theme');
+    if (saved) {
+      applyTheme(saved);
+    } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      applyTheme('light');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    /* ── Nav scroll class ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 80);
+    });
+
+    /* ── Hero bg zoom on load ── */
+    const heroBg = document.getElementById('heroBg');
+    window.addEventListener('load', () => {
+      setTimeout(() => heroBg.classList.add('loaded'), 100);
+    });
+
+    /* ── Fade-up on scroll ── */
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    fadeEls.forEach(el => observer.observe(el));
+
+    /* ── Mosaic stagger ── */
+    const mosaicItems = document.querySelectorAll('.mosaic-item');
+    const mosaicObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${(i % 8) * 60}ms`;
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          mosaicObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    mosaicItems.forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      mosaicObs.observe(el);
+    });
+  </script>
+</body>
+</html>
